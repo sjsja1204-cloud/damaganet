@@ -363,7 +363,7 @@
 .popup-dim > * { margin: auto; } /* 가운데 정렬, 내용이 길면 위에서부터 스크롤 */
 .popup { width: min(360px, 100%); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
 .popup-img { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
-.popup-img img { display: block; width: 100%; }
+.popup-img img { display: block; width: 100%; height: auto; }
 .popup-body { padding: 30px 22px 22px; text-align: center; background: linear-gradient(180deg, #e6f5f2, #fff 60%); }
 .popup-body h3 { margin: 10px 0 8px; font-size: 22px; letter-spacing: -.4px; }
 .popup-body p { margin: 0 0 4px; color: #444; }

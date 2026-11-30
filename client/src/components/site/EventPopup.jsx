@@ -22,6 +22,12 @@ function hiddenToday(id) {
   }
 }
 
+/** 업로드 파일명 끝의 "-800x1444.webp" 에서 가로·세로를 읽음. 예전 파일(크기 없음)은 팝업 기본 800x1444 */
+function imgSize(url) {
+  const m = /-(\d{2,5})x(\d{2,5})\.(webp|jpe?g|png)$/i.exec(url || "");
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : { width: 800, height: 1444 };
+}
+
 function useIsPc() {
   const get = () => typeof window !== "undefined" && window.matchMedia?.(PC_QUERY).matches;
   const [pc, setPc] = useState(get);
@@ -98,7 +104,7 @@ export default function EventPopup() {
     <div key={p.id} className="popup">
       {p.image_url ? (
         <button className="popup-img" onClick={() => go(p)}>
-          <img src={p.image_url} alt={p.alt || p.title || "이벤트"} />
+          <img src={p.image_url} alt={p.alt || p.title || "이벤트"} {...imgSize(p.image_url)} fetchpriority="high" decoding="async" />
         </button>
       ) : (
         <div className="popup-body">

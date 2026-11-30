@@ -7,7 +7,7 @@ import { saveImage, MAX_UPLOAD_BYTES } from "../../lib/storage.js";
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } }).single("file");
-const SIZES = { popup: { maxWidth: 800, maxHeight: 1600 }, banner: { maxWidth: 1200, maxHeight: 900 }, logo: { maxWidth: 400, maxHeight: 200 }, review: { maxWidth: 1000, maxHeight: 1000 } };
+const SIZES = { popup: { maxWidth: 800, maxHeight: 1600, quality: 80, maxBytes: 300 * 1024 }, banner: { maxWidth: 1200, maxHeight: 900 }, logo: { maxWidth: 400, maxHeight: 200 }, review: { maxWidth: 1000, maxHeight: 1000 } };
 
 router.post(
   "/",
