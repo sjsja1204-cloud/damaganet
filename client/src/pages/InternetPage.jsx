@@ -15,7 +15,7 @@ export default function InternetPage() {
   const internetTabs = useInternetTabs();
   return (
     <SiteLayout title="인터넷·TV 요금 비교">
-      <PageHero title="인터넷 · TV" desc="통신사 4곳의 인터넷 + TV 요금과 결합할인을 한눈에 비교하세요."
+      <PageHero title="인터넷 · TV" desc="통신사 5곳의 인터넷 + TV 요금과 결합할인을 한눈에 비교하세요."
         crumbs={[["인터넷·TV"]]} tabs={internetTabs} />
       <section className="sec">
         <div className="site-inner">

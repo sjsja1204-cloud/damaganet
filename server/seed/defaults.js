@@ -557,8 +557,8 @@ export const content = {
     "banners": [
       {
         "kicker": "인터넷 · TV 신규 가입",
-        "title": "통신사 4곳 요금,\n한 번에 비교하고 가입하세요",
-        "desc": "KT · LG U+ · SK · 스카이라이프 최신 요금과 결합할인을 비교해 드려요.",
+        "title": "통신사 5곳 요금,\n한 번에 비교하고 가입하세요",
+        "desc": "KT · LG U+ · SK · 스카이라이프 · LG헬로비전 최신 요금과 결합할인을 비교해 드려요.",
         "cta": {
           "label": "요금 비교하기",
           "to": "/internet"
@@ -594,7 +594,7 @@ export const content = {
       {
         "icon": "shield",
         "title": "투명한 비교",
-        "desc": "통신사 4곳 요금을 같은 기준으로 비교해 드려요."
+        "desc": "통신사 5곳 요금을 같은 기준으로 비교해 드려요."
       },
       {
         "icon": "calc",

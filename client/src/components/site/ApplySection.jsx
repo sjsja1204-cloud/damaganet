@@ -12,7 +12,7 @@ export default function ApplySection({ title = "무료 상담 신청", desc = "�
           <p className="section-sub">{desc}</p>
           <ul className="apply-points">
             <li><Icon name="check" size={18} /> 상담은 무료, 가입은 원하실 때만</li>
-            <li><Icon name="check" size={18} /> 통신사 4곳 요금·결합할인 비교</li>
+            <li><Icon name="check" size={18} /> 통신사 5곳 요금·결합할인 비교</li>
             <li><Icon name="check" size={18} /> 위약금·잔여 약정까지 함께 확인</li>
           </ul>
         </div>
