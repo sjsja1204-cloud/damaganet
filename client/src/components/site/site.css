@@ -361,7 +361,8 @@
 .spager button:disabled { opacity: .4; cursor: default; }
 
 /* 팝업 */
-.popup-dim { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.5); display: grid; place-items: center; padding: 16px; }
+.popup-dim { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.5); display: flex; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+.popup-dim > * { margin: auto; } /* 가운데 정렬, 내용이 길면 위에서부터 스크롤 */
 .popup { width: min(360px, 100%); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
 .popup-img { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .popup-img img { display: block; width: 100%; }
@@ -414,10 +415,14 @@
 .hs-slide.has-bg.theme-sand { --ov: rgba(255,251,238,.95); }
 @media (max-width: 760px) { .hs-slide.has-bg { background-image: linear-gradient(var(--ov), var(--ov)), var(--bg-img); } }
 
-/* 팝업 여러 개: 겹쳐서 순서대로 */
-.popup-stack { position: relative; width: min(360px, 100%); }
-.popup-stack .popup { width: 100%; }
-.popup-stack .popup + .popup { position: absolute; top: 0; left: 0; transform: translate(calc(var(--k) * 14px), calc(var(--k) * 14px)); pointer-events: none; filter: brightness(.96); }
+/* 팝업 여러 개 — PC: 가로로 나란히(넘치면 다음 줄) / 모바일: 하나씩 넘기기 */
+.popup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; max-width: 100%; }
+.popup-row .popup { flex: 0 0 360px; max-width: 100%; }
+.popup-slide { width: min(360px, 100%); touch-action: pan-y; }
+.popup-slide .popup { width: 100%; }
+.popup-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
+.popup-nav button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.popup-nav button:hover { background: rgba(255,255,255,.24); }
 
 /* 미리보기 표시 */
 .preview-bar { position: relative; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 9px 16px; background: #1d4ed8; color: #fff; font-size: 14px; text-align: center; }

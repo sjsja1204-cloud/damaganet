@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
+import Icon from "./Icon";
 
 const KST_OFFSET = 9 * 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
 const storageKey = (id) => `dg_popup_hide_until_${id}`;
+const PC_QUERY = "(min-width: 768px)";
+const SWIPE_MIN = 40; // px
 
 /** 한국시간 기준 다음 자정 (epoch ms) */
 export function nextKstMidnight(now = Date.now()) {
@@ -19,12 +22,30 @@ function hiddenToday(id) {
   }
 }
 
+function useIsPc() {
+  const get = () => typeof window !== "undefined" && window.matchMedia?.(PC_QUERY).matches;
+  const [pc, setPc] = useState(get);
+  useEffect(() => {
+    const mq = window.matchMedia?.(PC_QUERY);
+    if (!mq) return;
+    const on = () => setPc(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return pc;
+}
+
 /**
- * 이벤트 팝업 (관리자 > 팝업 관리). 노출 기간·켜짐 여부는 서버가 판단.
- * 여러 개면 겹쳐서 순서대로 보여주고, 각각 '오늘 하루 보지 않기' 가능.
+ * 이벤트 팝업 (관리자 > 팝업 관리). 노출 기간·켜짐 여부·순서는 서버가 판단.
+ * - PC(768px 이상): 관리자 순서대로 가로로 나란히, 넘치면 다음 줄
+ * - 모바일: 한 번에 하나, 좌우 넘기기(스와이프·화살표) + "1/2"
+ * - 닫기·'오늘 하루 보지 않기'는 팝업마다 따로. 배경은 모두 닫혔을 때만 사라짐
  */
 export default function EventPopup() {
   const [list, setList] = useState([]);
+  const [cur, setCur] = useState(0); // 모바일에서 보고 있는 팝업 순번
+  const isPc = useIsPc();
+  const touchX = useRef(null);
 
   useEffect(() => {
     api("/popups")
@@ -32,16 +53,25 @@ export default function EventPopup() {
       .catch(() => {});
   }, []);
 
+  // 닫아서 개수가 줄면 순번을 범위 안으로
+  const idx = Math.min(cur, Math.max(list.length - 1, 0));
+
+  const close = (id) => setList((l) => l.filter((p) => p.id !== id));
+
   useEffect(() => {
     if (!list.length) return;
-    const onKey = (e) => e.key === "Escape" && setList((l) => l.slice(1));
+    // Esc: 모바일은 보고 있는 팝업, PC는 첫 번째 팝업만 닫음
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      const target = isPc ? list[0] : list[idx];
+      if (target) close(target.id);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [list.length]);
+  }, [list, idx, isPc]);
 
   if (!list.length) return null;
 
-  const close = (id) => setList((l) => l.filter((p) => p.id !== id));
   const hideToday = (id) => {
     try {
       localStorage.setItem(storageKey(id), String(nextKstMidnight()));
@@ -61,31 +91,55 @@ export default function EventPopup() {
     }
   };
 
-  return (
-    <div className="popup-dim" role="dialog" aria-modal="true" aria-label="이벤트 안내" onClick={() => setList([])}>
-      <div className="popup-stack" style={{ "--n": list.length }}>
-        {list.map((p, k) => (
-          <div key={p.id} className="popup" style={{ "--k": k, zIndex: list.length - k }} aria-hidden={k > 0}
-            onClick={(e) => e.stopPropagation()}>
-            {p.image_url ? (
-              <button className="popup-img" onClick={() => go(p)} tabIndex={k ? -1 : 0}>
-                <img src={p.image_url} alt={p.alt || p.title || "이벤트"} />
-              </button>
-            ) : (
-              <div className="popup-body">
-                <span className="badge badge-accent">EVENT</span>
-                <h3>{p.title}</h3>
-                {p.body.split("\n").filter(Boolean).map((l, i) => <p key={i}>{l}</p>)}
-                {p.link && <button className="btn btn-primary btn-block" onClick={() => go(p)} tabIndex={k ? -1 : 0}>{p.button_text || "자세히 보기"}</button>}
-              </div>
-            )}
-            <div className="popup-foot">
-              <button onClick={() => hideToday(p.id)} tabIndex={k ? -1 : 0}>오늘 하루 보지 않기</button>
-              <button onClick={() => close(p.id)} tabIndex={k ? -1 : 0}>닫기{list.length > 1 && k === 0 ? ` (${list.length - 1}개 더)` : ""}</button>
-            </div>
-          </div>
-        ))}
+  const multi = list.length > 1;
+  const move = (d) => setCur((idx + d + list.length) % list.length);
+
+  const card = (p) => (
+    <div key={p.id} className="popup">
+      {p.image_url ? (
+        <button className="popup-img" onClick={() => go(p)}>
+          <img src={p.image_url} alt={p.alt || p.title || "이벤트"} />
+        </button>
+      ) : (
+        <div className="popup-body">
+          <span className="badge badge-accent">EVENT</span>
+          <h3>{p.title}</h3>
+          {p.body.split("\n").filter(Boolean).map((l, i) => <p key={i}>{l}</p>)}
+          {p.link && <button className="btn btn-primary btn-block" onClick={() => go(p)}>{p.button_text || "자세히 보기"}</button>}
+        </div>
+      )}
+      <div className="popup-foot">
+        <button onClick={() => hideToday(p.id)}>오늘 하루 보지 않기</button>
+        <button onClick={() => close(p.id)}>닫기</button>
       </div>
+    </div>
+  );
+
+  return (
+    // 배경 클릭: 팝업이 하나 남았을 때만 그 팝업을 닫음 (여러 개면 한꺼번에 닫히지 않게)
+    <div className="popup-dim" role="dialog" aria-modal="true" aria-label="이벤트 안내"
+      onClick={(e) => { if (e.target === e.currentTarget && !multi) close(list[0].id); }}>
+      {isPc ? (
+        <div className="popup-row">{list.map(card)}</div>
+      ) : (
+        <div className="popup-slide"
+          onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (touchX.current == null || !multi) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            touchX.current = null;
+            if (Math.abs(dx) >= SWIPE_MIN) move(dx < 0 ? 1 : -1);
+          }}>
+          {card(list[idx])}
+          {multi && (
+            <div className="popup-nav">
+              <button type="button" aria-label="이전 팝업" onClick={() => move(-1)}><Icon name="chevronLeft" size={20} /></button>
+              <span aria-live="polite">{idx + 1} / {list.length}</span>
+              <button type="button" aria-label="다음 팝업" onClick={() => move(1)}><Icon name="chevronRight" size={20} /></button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
