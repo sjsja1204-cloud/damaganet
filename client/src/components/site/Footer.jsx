@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useSiteData, useMenu } from "../../lib/siteData";
+import { LogoImage } from "./Logo";
 
 /** 푸터: 메뉴 + 사업자 정보(관리자 > 사이트 설정) 중 비어 있지 않은 것만 표시 */
 export default function Footer() {
@@ -24,7 +25,7 @@ export default function Footer() {
       <div className="site-inner">
         <div className="footer-grid">
           <div className="footer-brand">
-            <b>{business.name}</b>
+            <Link to="/" className="footer-logo"><LogoImage /></Link>
             <p>휴대폰 · 인터넷 · TV 가입을 비교하고<br />최대 혜택으로 상담해 드립니다.</p>
             <Link to="/apply" className="btn btn-primary btn-sm">무료 상담 신청</Link>
           </div>

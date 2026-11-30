@@ -37,7 +37,7 @@ export default function Login() {
   return (
     <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "var(--bg-soft)", padding: 16 }}>
       <form onSubmit={submit} style={{ width: "min(360px, 100%)", background: "#fff", padding: 28, borderRadius: 14, border: "1px solid var(--line)" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}><Logo /></div>
+        <div className="login-logo" style={{ textAlign: "center", marginBottom: 20 }}><Logo /></div>
         <p className="hint" style={{ textAlign: "center", marginTop: -8 }}>관리자 · 직원 로그인</p>
         <div className="field">
           <label htmlFor="lid">아이디</label>

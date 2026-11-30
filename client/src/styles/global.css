@@ -83,6 +83,8 @@ img { max-width: 100%; }
 
 /* ── 로고 ── */
 .logo { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; color: var(--text); }
-.logo img { height: 34px; width: auto; }
+.logo picture { display: block; flex-shrink: 0; line-height: 0; }
+.logo img { display: block; height: 34px; width: auto; }
 .logo b { color: var(--brand); }
 .logo-accent { font-style: normal; color: var(--brand); }
+.login-logo .logo img { height: 48px; }

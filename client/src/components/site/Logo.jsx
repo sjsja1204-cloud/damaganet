@@ -1,17 +1,20 @@
 import { Link } from "react-router-dom";
-import { useSiteData } from "../../lib/siteData";
+
+/** 담아가넷 이미지 로고 (client/public/logo). 크기는 쓰는 곳의 CSS 에서 높이로 지정 */
+export function LogoImage({ className }) {
+  return (
+    <picture className={className}>
+      <source srcSet="/logo/damaganet-logo-transparent.webp" type="image/webp" />
+      <img src="/logo/damaganet-logo-transparent.png" alt="담아가넷" width="520" height="160" />
+    </picture>
+  );
+}
 
 export default function Logo({ to = "/", suffix }) {
-  const { business } = useSiteData();
   return (
-    <Link to={to} className="logo" aria-label={`${business.name} 홈`}>
-      <img src="/logo-mark.png" alt="" width="210" height="130" />
-      <span className="logo-text">
-        {/* 상호 마지막 글자(넷)는 브랜드 색 */}
-        {business.name.slice(0, -1)}
-        <em className="logo-accent">{business.name.slice(-1)}</em>
-        {suffix && <b> {suffix}</b>}
-      </span>
+    <Link to={to} className="logo">
+      <LogoImage />
+      {suffix && <b className="logo-suffix">{suffix}</b>}
     </Link>
   );
 }
