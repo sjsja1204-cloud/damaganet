@@ -283,13 +283,21 @@ function StatusEditor({ setMsg }) {
 
 function TelegramForm({ value, env, onSave }) {
   const [chatId, setChatId] = useState(value.chatId || "");
-  useEffect(() => setChatId(value.chatId || ""), [value]);
+  const [showFullPhone, setShowFullPhone] = useState(Boolean(value.showFullPhone));
+  useEffect(() => { setChatId(value.chatId || ""); setShowFullPhone(Boolean(value.showFullPhone)); }, [value]);
   return (
-    <form className="card ecard-body" onSubmit={(e) => { e.preventDefault(); onSave({ chatId: chatId.trim() }); }}>
+    <form className="card ecard-body" onSubmit={(e) => { e.preventDefault(); onSave({ chatId: chatId.trim(), showFullPhone }); }}>
       <p className="hint">새 상담이 들어오면 텔레그램으로 알림을 보냅니다. 알림 받을 방의 Chat ID 를 넣으세요. (매뉴얼 '텔레그램 알림' 참고)</p>
       {!env.telegramToken && <div className="alert alert-info">서버에 텔레그램 봇 토큰이 설정되어 있지 않아 알림이 가지 않습니다. 개발자 또는 Render 환경변수 TELEGRAM_BOT_TOKEN 을 확인하세요.</div>}
       <Field label="텔레그램 Chat ID" hint="(숫자, 그룹은 - 로 시작)">
         <input className="input" value={chatId} maxLength={50} placeholder="-1001234567890" onChange={(e) => setChatId(e.target.value)} />
+      </Field>
+      <Field label="텔레그램 알림에 연락처 전체 표시">
+        <label className="toggle">
+          <input type="checkbox" checked={showFullPhone} onChange={(e) => setShowFullPhone(e.target.checked)} />
+          <span>{showFullPhone ? "켜짐 (010-1234-5678, 눌러서 전화)" : "꺼짐 (기본, 010-****-5678)"}</span>
+        </label>
+        <p className="hint" style={{ margin: 0 }}>알림을 받는 텔레그램 방에 있는 모든 사람이 고객 전화번호를 볼 수 있습니다. 개인 대화방으로 받을 때만 켜는 것을 권장합니다.</p>
       </Field>
       <div className="toolbar" style={{ margin: 0 }}><span className="spacer" /><button className="btn btn-primary">저장</button></div>
     </form>

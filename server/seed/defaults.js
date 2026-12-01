@@ -772,7 +772,8 @@ export const settings = {
     ]
   },
   "telegram": {
-    "chatId": ""
+    "chatId": "",
+    "showFullPhone": false
   },
   "qna": {
     "bannedWords": [],

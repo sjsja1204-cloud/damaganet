@@ -50,6 +50,7 @@ export const settingSchemas = {
   }),
   telegram: z.object({
     chatId: z.string().trim().max(50).refine((v) => !v || /^-?\d+$|^@[\w]+$/.test(v), "Chat ID 는 숫자(그룹은 -로 시작)입니다.").default(""),
+    showFullPhone: z.boolean().default(false), // 알림에 연락처 전체 표시 (기본: 가림)
   }),
   // 질문/답변 게시판: 금지어(포함되면 등록 차단) · 직원 답변 권한
   qna: z.object({

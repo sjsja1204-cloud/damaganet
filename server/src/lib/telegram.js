@@ -1,5 +1,5 @@
 import { config } from "../config.js";
-import { maskPhone } from "./phone.js";
+import { maskPhone, formatPhone, digitsOnly } from "./phone.js";
 import { getSetting } from "./settings.js";
 import { INQUIRY_LABELS, quoteSummary } from "./constants.js";
 
@@ -7,14 +7,18 @@ const escapeHtml = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp
 
 /**
  * 신규 접수 텔레그램 알림. 응답을 막지 않도록 호출부에서 await 하지 않는다.
- * TODO(확인필요): 개인정보 노출 최소화를 위해 연락처는 마스킹해서 보낸다. 원본이 필요하면 관리자 페이지에서 확인.
+ * 연락처는 기본적으로 가려서 보낸다. 관리자 > 사이트 설정 > 알림에서 '연락처 전체 표시'를 켜면 전체 번호 +
+ * 전화 걸기용 국제번호(+82…, 텔레그램이 눌러서 전화하는 링크로 인식) 를 함께 보낸다.
  */
 export async function notifyNewLead(lead) {
+  const showFull = Boolean((await getSetting("telegram").catch(() => ({}))).showFullPhone);
+  const d = digitsOnly(lead.phone);
   const lines = [
     "📥 <b>[담아가넷] 신규 상담 접수</b>",
     `접수 유형: ${escapeHtml(INQUIRY_LABELS[lead.inquiry_type] || "상담 폼")}`,
     `이름: ${escapeHtml(lead.name)}`,
-    `연락처: ${maskPhone(lead.phone)}`,
+    showFull ? `연락처: ${formatPhone(d)}` : `연락처: ${maskPhone(lead.phone)}`,
+    showFull && d.startsWith("0") ? `📞 전화 걸기: +82${d.slice(1)}` : null,
     lead.products?.length ? `관심상품: ${escapeHtml(lead.products.join(", "))}` : null,
     lead.carrier ? `희망통신사: ${escapeHtml(lead.carrier)}` : null,
     lead.quote_carrier ? `견적 조건: ${escapeHtml(quoteSummary(lead))}` : null,
