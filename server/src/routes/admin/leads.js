@@ -2,7 +2,7 @@
 import { Router } from "express";
 import ExcelJS from "exceljs";
 import { z } from "zod";
-import { query } from "../../db.js";
+import { query, tx } from "../../db.js";
 import { ah, parse, HttpError, toInt } from "../../lib/http.js";
 import { LEAD_SELECT, leadFilterSchema, buildLeadWhere } from "../../lib/leadQueries.js";
 import { changeLeadStatus, addLeadNote, getLeadNotes, getLeadStatusHistory } from "../../lib/leadActions.js";
@@ -132,6 +132,37 @@ router.post(
     );
     await logAccess(req, "assign_bulk", assigneeId, { ids, assigneeId });
     res.json({ updated: rowCount });
+  })
+);
+
+// 접수 삭제 (관리자 전용 — /api/admin/leads 는 requireAuth("admin")). 되돌릴 수 없음
+// - ids: 체크한 건 / filter + expected: 현재 검색 결과 전체 (그 사이 건수가 바뀌면 거부)
+// - 메모·상태 변경 이력은 같이 지우고(배정 정보는 접수 행에 있음), 질문/답변 글의 연결만 끊김
+// - 접근 기록에는 건수만 남김 (이름·연락처·검색어는 남기지 않음: 개인정보 파기 목적)
+const deleteSchema = z.union([
+  z.object({ ids: z.array(z.number().int().positive()).min(1, "삭제할 DB를 선택하세요.").max(1000, "한 번에 1,000건까지 삭제할 수 있습니다.") }),
+  z.object({ filter: z.record(z.any()), expected: z.number().int().positive() }),
+]);
+router.post(
+  "/delete",
+  ah(async (req, res) => {
+    const body = parse(deleteSchema, req.body);
+    let ids = body.ids;
+    if (!ids) {
+      const f = parse(leadFilterSchema, body.filter);
+      const { where, params } = buildLeadWhere(f);
+      const { rows } = await query(`SELECT l.id FROM leads l ${where} LIMIT 50001`, params);
+      if (rows.length !== body.expected) throw new HttpError(409, "그 사이 검색 결과가 바뀌었습니다. 다시 검색한 뒤 삭제해 주세요.");
+      ids = rows.map((r) => r.id);
+    }
+    const deleted = await tx(async (c) => {
+      await c.query("DELETE FROM lead_notes WHERE lead_id = ANY($1::int[])", [ids]);
+      await c.query("DELETE FROM lead_status_history WHERE lead_id = ANY($1::int[])", [ids]);
+      const r = await c.query("DELETE FROM leads WHERE id = ANY($1::int[])", [ids]);
+      return r.rowCount;
+    });
+    await logAccess(req, "lead_delete", null, { count: deleted, mode: body.ids ? "selected" : "filter" });
+    res.json({ deleted });
   })
 );
 

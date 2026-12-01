@@ -2,12 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { fmtDateTime, hyphenPhone, SOURCE_LABEL, quoteSummary, inquiryLabel, formatWon } from "../lib/format";
 import NoteList from "../components/panel/NoteList";
+import DeleteLeadsDialog from "./DeleteLeadsDialog";
 import { StatusBadge, selectableStatuses } from "../components/panel/hooks";
 
 /** 관리자 DB 상세/수정 패널 */
-export default function LeadDetail({ id, statuses, staff, onClose, onChanged, onOpen }) {
+export default function LeadDetail({ id, statuses, staff, onClose, onChanged, onOpen, onDeleted }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
+  const [confirmDel, setConfirmDel] = useState(false);
+  const remove = async () => {
+    await api("/admin/leads/delete", { method: "POST", body: { ids: [id] } });
+    setConfirmDel(false);
+    onDeleted();
+  };
 
   const load = useCallback(() => {
     api(`/admin/leads/${id}`).then(setD).catch((e) => setErr(e.message));
@@ -46,7 +53,10 @@ export default function LeadDetail({ id, statuses, staff, onClose, onChanged, on
       <aside className="drawer" role="dialog" aria-label="DB 상세">
         <div className="drawer-head">
           <h3>{l ? `${l.name} 님` : "DB 상세"} <span className="hint">#{id}</span></h3>
-          <button className="btn btn-sm" onClick={onClose}>닫기</button>
+          <div style={{ display: "flex", gap: 6 }}>
+            {l && onDeleted && <button className="btn btn-sm" onClick={() => setConfirmDel(true)}>삭제</button>}
+            <button className="btn btn-sm" onClick={onClose}>닫기</button>
+          </div>
         </div>
         <div className="drawer-body">
           {err && <div className="alert alert-err">{err}</div>}
@@ -120,6 +130,7 @@ export default function LeadDetail({ id, statuses, staff, onClose, onChanged, on
           )}
         </div>
       </aside>
+      {confirmDel && <DeleteLeadsDialog count={1} onCancel={() => setConfirmDel(false)} onConfirm={remove} />}
     </>
   );
 }
