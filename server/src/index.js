@@ -19,6 +19,7 @@ import siteRoutes from "./routes/site.js";
 import adminContentRoutes from "./routes/admin/content.js";
 import adminSettingsRoutes from "./routes/admin/settings.js";
 import adminPopupRoutes from "./routes/admin/popups.js";
+import adminTickerRoutes from "./routes/admin/ticker.js";
 import adminMediaRoutes from "./routes/admin/media.js";
 import { publicRouter as reviewFaqPublic, adminReviewRouter, adminFaqRouter } from "./routes/reviewsFaq.js";
 import { publicQnaRouter, qnaManageRouter } from "./routes/qna.js";
@@ -83,6 +84,7 @@ app.use("/api/admin/faqs", requireAuth("admin"), adminFaqRouter);
 app.use("/api/admin/content", requireAuth("admin"), adminContentRoutes);
 app.use("/api/admin/settings", requireAuth("admin"), adminSettingsRoutes);
 app.use("/api/admin/popups", requireAuth("admin"), adminPopupRoutes);
+app.use("/api/admin/ticker", requireAuth("admin"), adminTickerRoutes);
 app.use("/api/admin/media", requireAuth("admin"), adminMediaRoutes);
 
 app.use("/api", (req, res) => res.status(404).json({ error: "존재하지 않는 API 입니다." }));

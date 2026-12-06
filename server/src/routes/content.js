@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { query } from "../db.js";
 import { ah, parse, HttpError, toInt } from "../lib/http.js";
+import { publicTicker } from "../lib/ticker.js";
 
 const router = Router();
 const BOARDS = ["notice", "event", "review", "faq"];
@@ -53,38 +54,14 @@ router.get(
 );
 
 // ───────── 실시간 접수 현황 (롤링 배너) ─────────
-// 실제 접수 DB 만 사용. 이름은 첫 글자만 남기고 가리며 연락처·메모 등은 절대 내보내지 않는다.
-// 접수가 적으면 클라이언트가 혜택 안내 문구로 대체한다 (가짜 접수를 만들지 않음).
-const maskName = (n) => {
-  const s = String(n || "").trim();
-  if (!s) return "고객";
-  return s[0] + "*".repeat(Math.max(1, Math.min(s.length - 1, 3)));
-};
-let tickerCache = { at: 0, data: null };
-
+// 최근 30일 홈페이지 접수 + 관리자 > 실시간 현황에서 숨기기·수정·직접 추가한 항목 (lib/ticker.js).
+// 이름은 첫 글자만 남기고 가리며 연락처·메모 등은 절대 내보내지 않는다.
+// 항목이 적으면 클라이언트가 혜택 안내 문구로 대체한다.
 router.get(
   "/ticker",
   ah(async (req, res) => {
-    if (!tickerCache.data || Date.now() - tickerCache.at > 30_000) {
-      const { rows } = await query(
-        `SELECT l.name, l.products, l.carrier, s.name AS status, l.created_at
-           FROM leads l JOIN lead_statuses s ON s.id = l.status_id
-          WHERE l.created_at >= now() - interval '30 days' AND l.source = 'web' AND l.consent_at IS NOT NULL
-          ORDER BY l.created_at DESC LIMIT 15`
-      );
-      tickerCache = {
-        at: Date.now(),
-        data: rows.map((r) => ({
-          name: maskName(r.name),
-          product: (r.products || [])[0] || "상담",
-          carrier: r.carrier && r.carrier !== "상관없음" ? r.carrier : null,
-          status: r.status,
-          createdAt: r.created_at,
-        })),
-      };
-    }
     res.set("Cache-Control", "public, max-age=30");
-    res.json({ items: tickerCache.data });
+    res.json({ items: await publicTicker() });
   })
 );
 

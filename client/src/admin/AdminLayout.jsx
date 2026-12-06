@@ -16,6 +16,7 @@ export default function AdminLayout() {
         ["/admin/qna", "질문/답변"],
         ["/admin/plans", "요금표"],
         ["/admin/popups", "팝업"],
+        ["/admin/ticker", "실시간 현황"],
         ["/admin/site", "메인 화면"],
         ["/admin/settings", "사이트 설정"],
         ["/admin/account", "내 계정"],

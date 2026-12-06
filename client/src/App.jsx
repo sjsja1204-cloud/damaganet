@@ -34,6 +34,7 @@ const StaffCreatePage = lazy(() => import("./staff/StaffCreatePage"));
 const PostsPage = lazy(() => import("./admin/PostsPage"));
 const PlansPage = lazy(() => import("./admin/PlansPage"));
 const PopupsPage = lazy(() => import("./admin/PopupsPage"));
+const TickerAdminPage = lazy(() => import("./admin/TickerAdminPage"));
 const SitePage = lazy(() => import("./admin/SitePage"));
 const SettingsPage = lazy(() => import("./admin/SettingsPage"));
 const ReviewsAdminPage = lazy(() => import("./admin/ReviewsAdminPage"));
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="posts" element={<PostsPage />} />
           <Route path="plans" element={<PlansPage />} />
           <Route path="popups" element={<PopupsPage />} />
+          <Route path="ticker" element={<TickerAdminPage />} />
           <Route path="site" element={<SitePage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="reviews" element={<ReviewsAdminPage />} />
